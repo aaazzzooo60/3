@@ -40,6 +40,19 @@ Mat greenMask(const Mat &img) // 扣出绿色部分
     return mask;
 }
 
+//最后一张图·检测率低，检测不到亮度较亮的小球
+//复检，新增函数把较亮和的阈值调出
+ Mat greenMaskWide(const Mat &img)  
+{
+    Mat blur, hsv,mask2;
+    GaussianBlur(img, blur, Size(5, 5), 0);
+    cvtColor(blur, hsv, COLOR_BGR2HSV);
+    inRange(hsv, Scalar(22, 35, 90), Scalar(42, 240, 255), mask2); // 亮绿色
+    morphologyEx(mask2, mask2, MORPH_OPEN, getStructuringElement(MORPH_RECT, Size(3, 3)));
+    morphologyEx(mask2, mask2, MORPH_CLOSE, getStructuringElement(MORPH_ELLIPSE, Size(7, 7)));
+    return mask2;
+}
+
 //利用连通域自动量半径，让后续霍夫圆检测可以自适应不同的图片，不用手动调节参数
 double findr(const Mat&mask)
 {
