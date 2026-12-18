@@ -1,5 +1,5 @@
-#include <opencv2/opencv.hpp>
-#include <opencv2/geometry.hpp>   
+  #include <opencv2/opencv.hpp>
+#include <opencv2/geometry.hpp>
 #include <iostream>
 #include <vector>
 #include <string>
@@ -10,32 +10,61 @@ using namespace cv;
 using namespace std;
 
 static const double PI = 3.141592653589793;
- Mat imgHSV, mask, imgBlur, imgCanny, imgDil;
+Mat imgHSV, mask, imgBlur, imgCanny, imgDil;
 int hmin = 24, smin = 55, vmin = 105;
 int hmax = 40, smax = 255, vmax = 255;
 
+//筛面积
+void getContours(Mat imgDil, Mat img)
+{
+    vector<vector<Point>> contours;
+    vector<Vec4i> hierarchy;
+    findContours(imgDil, contours, hierarchy, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+
+    for (int i = 0; i < contours.size(); i++)
+    {
+        double area = contourArea(contours[i]);
+        cout << area << endl;
+    }
+}
+
+Mat greenMask(const Mat &img) // 扣出绿色部分
+{
+    GaussianBlur(img, imgBlur, Size(5, 5), 0); // 高斯模糊去噪点
+    cvtColor(imgBlur, imgHSV, COLOR_BGR2HSV);
+    inRange(imgHSV, Scalar(24, 55, 105), Scalar(40, 255, 255), mask);
+    morphologyEx(mask, mask, MORPH_OPEN, getStructuringElement(MORPH_RECT, Size(3, 3)));     // 开运算先腐蚀，再膨胀，去噪点,保持每个小球独立
+    morphologyEx(mask, mask, MORPH_CLOSE, getStructuringElement(MORPH_ELLIPSE, Size(7, 7))); // 闭运算先膨胀，再腐蚀，填充小黑洞，让边缘过度更自然
+    return mask;
+}
+
 int main()
 {
-    string path = "Resources/6.jpg";
+    string path = "Resources/7.jpg";
     Mat img = imread(path);
     GaussianBlur(img, imgBlur, Size(5, 5), 0, 0); // 高斯模糊
+    Canny(imgBlur, imgCanny, 50, 150);            // 边缘检测器
+    Mat kernel = getStructuringElement(MORPH_RECT, Size(5, 5));
+    dilate(imgCanny, imgDil, kernel); // 膨胀
     cvtColor(imgBlur, imgHSV, COLOR_BGR2HSV);
-    namedWindow("Trackbars", (640, 200));
-    createTrackbar("Hue Min", "Trackbars", &hmin, 179);//调节阈值
-    createTrackbar("Hue Max", "Trackbars", &hmax, 179);
-    createTrackbar("Sat Min", "Trackbars", &smin, 255);
-    createTrackbar("Sat Max", "Trackbars", &smax, 255);
-    createTrackbar("Val Min", "Trackbars", &vmin, 255);
-    createTrackbar("Val Max", "Trackbars", &vmax, 255);
-    while (true)
-    {
-        Scalar lower(hmin, smin, vmin);
-        Scalar upper(hmax, smax, vmax);
-        inRange(imgHSV, lower, upper, mask);
-        imshow("Image", img);
-         imshow("Image HSV", imgHSV);
-        imshow("Image Mask", mask);
-        waitKey(0);
-    }
+    // namedWindow("Trackbars", (640, 200));
+    // createTrackbar("Hue Min", "Trackbars", &hmin, 179);//调节阈值
+    // createTrackbar("Hue Max", "Trackbars", &hmax, 179);
+    // createTrackbar("Sat Min", "Trackbars", &smin, 255);
+    // createTrackbar("Sat Max", "Trackbars", &smax, 255);
+    // createTrackbar("Val Min", "Trackbars", &vmin, 255);
+    // createTrackbar("Val Max", "Trackbars", &vmax, 255);
+    // while (true)
+    // {
+    Scalar lower(hmin, smin, vmin);
+    Scalar upper(hmax, smax, vmax);
+    getContours(imgDil, img);
+    inRange(imgHSV, lower, upper, mask);
+    imshow("Image", img);
+    // imshow("Image HSV", imgHSV);
+    imshow("Image Mask", mask);
+    waitKey(0);
+    //}
 
     return 0;
+}
