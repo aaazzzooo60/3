@@ -1,0 +1,56 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "OpenCV: 编译并运行当前文件 (MSVC x64)",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}\\cpp-run.ps1",
+                "${file}"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": [
+                "$msCompile"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "默认构建任务（Ctrl+Shift+B）：用 MSVC x64 编译当前 .cpp，链接 OpenCV 5.0.0，编译成功后运行"
+        },
+        {
+            "label": "OpenCV: 仅编译当前文件 (MSVC x64)",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}\\cpp-run.ps1",
+                "${file}",
+                "-NoRun"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$msCompile"
+            ],
+            "group": "none",
+            "detail": "只编译不运行，供 F5 调试配置作为 preLaunchTask 使用"
+        }
+    ]
+}

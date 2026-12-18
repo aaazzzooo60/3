@@ -1,0 +1,11 @@
+{
+    "C_Cpp.default.compilerPath": "D:/CodeTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe",
+    "C_Cpp.default.cppStandard": "c++17",
+    "C_Cpp.default.intelliSenseMode": "windows-msvc-x64",
+    "C_Cpp.errorSquiggles": "enabled",
+    "files.encoding": "utf8",
+    "files.autoGuessEncoding": true,
+    "code-runner.executorMap": {
+        "cpp": "cd $dir && powershell -NoProfile -ExecutionPolicy Bypass -File \"$workspaceRoot\\cpp-run.ps1\" \"$fileName\""
+    }
+}
