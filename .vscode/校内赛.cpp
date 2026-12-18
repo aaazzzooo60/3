@@ -38,6 +38,26 @@ Mat greenMask(const Mat &img) // 扣出绿色部分
     return mask;
 }
 
+//利用连通域自动量半径，让后续霍夫圆检测可以自适应不同的图片，不用手动调节参数
+double findr(const Mat&mask)
+{
+    Mat labels,stats,centroids;
+    int n = connectedComponentsWithStats(mask, labels, stats, centroids,8);
+    vector<double> rs;//存储半径
+    for (int i = 1; i < n; i++)//遍历
+    {
+         int area = stats.at<int>(i, CC_STAT_AREA);
+        int w    = stats.at<int>(i, CC_STAT_WIDTH);
+        int h    = stats.at<int>(i, CC_STAT_HEIGHT);
+
+        if (area < 150 || area > 60000) continue;//筛面积，去掉瓶子和一些小的噪点
+        if (min(w, h) * 1.3 < max(w, h)) continue;
+
+        rs.push_back(sqrt(area / PI));//将半径放回到面积的数组，记录候选面积
+    }
+    return rs.empty() ? 0 : *max_element(rs.begin(), rs.end());//三目运算，避免空的半径
+}
+
 int main()
 {
     string path = "Resources/7.jpg";
