@@ -46,7 +46,7 @@ Mat greenMaskWide(const Mat &img)
     Mat blur, hsv, mask2;
     GaussianBlur(img, blur, Size(5, 5), 0);
     cvtColor(blur, hsv, COLOR_BGR2HSV);
-    inRange(hsv, Scalar(22, 33, 80), Scalar(45, 240, 255), mask2); // 亮绿色
+    inRange(hsv, Scalar(22, 35, 80), Scalar(45, 240, 255), mask2); // 亮绿色
     morphologyEx(mask2, mask2, MORPH_OPEN, getStructuringElement(MORPH_RECT, Size(3, 3)));
     morphologyEx(mask2, mask2, MORPH_CLOSE, getStructuringElement(MORPH_ELLIPSE, Size(7, 7)));
     return mask2;
@@ -166,7 +166,7 @@ int dsh(Mat &img)
 
 int main()
 {
-    string path = "Resources/9.jpg";
+    string path = "Resources/8.jpg";
     Mat img = imread(path);
     if (img.empty())
     {
